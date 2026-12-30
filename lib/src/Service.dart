@@ -61,7 +61,9 @@ class FirestoreService {
         );
         documentSnapshot = await _getReference(documentPath).get();
 
-        if (shouldCache && documentSnapshot.exists && documentSnapshot.data() != null) {
+        ///Offline copy can be old, so it is never saved as the latest one
+        final bool isLive = documentSnapshot.exists && !documentSnapshot.metadata.isFromCache;
+        if (shouldCache && isLive && documentSnapshot.data() != null) {
           try {
             await cacheDelegate!.set(cacheKey, jsonEncode(documentSnapshot.data()));
             final String timeKey = _timeKey(documentPath);
