@@ -108,11 +108,10 @@ class FirestoreService {
       await _getReference(documentPath).set(data, SetOptions(merge: merge));
       created = true;
 
-      if (cacheDelegate != null && cachedCollections.contains(documentPath.collection)) {
-        final String cacheKey = _cacheKey(documentPath);
-        await cacheDelegate!.set(cacheKey, jsonEncode(data));
-        final String timeKey = _timeKey(documentPath);
-        await cacheDelegate!.set(timeKey, DateTime.now().millisecondsSinceEpoch.toString());
+      ///Merged data can be a part of the document, so it is fetched again instead of being cached
+      if (cacheDelegate != null) {
+        await cacheDelegate!.delete(_cacheKey(documentPath));
+        await cacheDelegate!.delete(_timeKey(documentPath));
       }
     } on Exception catch (exception) {
       debugPrint('Error $exception');
